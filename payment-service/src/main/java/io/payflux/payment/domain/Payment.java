@@ -11,7 +11,7 @@ public class Payment {
     private final Money money;
     private final String idempotencyKey;
     private final Instant createdAt;
-    private PaymentStatus status;
+    private final PaymentStatus status;
 
     public Payment(
             PaymentId id,
@@ -52,6 +52,10 @@ public class Payment {
 
     public Instant createdAt() {
         return createdAt;
+    }
+
+    public String idempotencyKey() {
+        return idempotencyKey;
     }
 
 }
