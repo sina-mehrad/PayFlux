@@ -6,6 +6,7 @@ import io.payflux.payment.domain.Payment;
 import io.payflux.payment.domain.PaymentId;
 import io.payflux.payment.infrastructure.persistence.entity.PaymentEntity;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -15,6 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class PaymentMapperTest {
+
+    private final PaymentMapper mapper = Mappers.getMapper(PaymentMapper.class);
 
     @Test
     void shouldMapPaymentToEntity() {
@@ -29,8 +32,6 @@ class PaymentMapperTest {
                 createdAt
         );
 
-        PaymentMapper mapper = new PaymentMapper();
-
         PaymentEntity entity = mapper.toEntity(payment);
 
         assertNotNull(entity);
@@ -41,15 +42,15 @@ class PaymentMapperTest {
 
         assertEquals(payment.destinationAccountId(), entity.getDestinationAccountId());
 
-        assertEquals(payment.money().amount().toString(), entity.getAmount());
+        assertEquals(payment.money().amount(), entity.getAmount());
 
-        assertEquals(payment.money().currency().name(), entity.getCurrency());
+        assertEquals(payment.money().currency().name(), entity.getCurrency().name());
 
         assertEquals(payment.idempotencyKey(), entity.getIdempotencyKey());
 
         assertEquals(payment.createdAt(), entity.getCreatedAt());
 
-        assertEquals(payment.status().name(), entity.getStatus());
+        assertEquals(payment.status().name(), entity.getStatus().name());
     }
 
 }

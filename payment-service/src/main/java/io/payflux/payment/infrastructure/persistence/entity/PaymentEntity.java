@@ -1,12 +1,13 @@
 package io.payflux.payment.infrastructure.persistence.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import io.payflux.payment.domain.Currency;
+import io.payflux.payment.domain.PaymentStatus;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -21,21 +22,26 @@ public class PaymentEntity {
 
     private String sourceAccountId;
     private String destinationAccountId;
-    private String amount;
-    private String currency;
+    private BigDecimal amount;
+
+    @Enumerated(EnumType.STRING)
+    private Currency currency;
+
     private String idempotencyKey;
     private Instant createdAt;
-    private String status;
+
+    @Enumerated(EnumType.STRING)
+    private PaymentStatus status;
 
     public PaymentEntity(
             UUID id,
             String sourceAccountId,
             String destinationAccountId,
-            String amount,
-            String currency,
+            BigDecimal amount,
+            Currency currency,
             String idempotencyKey,
             Instant createdAt,
-            String status) {
+            PaymentStatus status) {
         this.id = id;
         this.sourceAccountId = sourceAccountId;
         this.destinationAccountId = destinationAccountId;

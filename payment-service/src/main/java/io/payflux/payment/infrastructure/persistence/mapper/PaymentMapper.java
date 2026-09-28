@@ -2,23 +2,24 @@ package io.payflux.payment.infrastructure.persistence.mapper;
 
 import io.payflux.payment.domain.Payment;
 import io.payflux.payment.infrastructure.persistence.entity.PaymentEntity;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.ReportingPolicy;
 
-import java.util.Objects;
+@Mapper(
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.ERROR
+)
+public interface PaymentMapper {
 
-public class PaymentMapper {
-
-    public PaymentEntity toEntity(Payment payment) {
-        Objects.requireNonNull(payment, "Payment must not be null");
-
-        return new PaymentEntity(
-                payment.id().value(),
-                payment.sourceAccountId(),
-                payment.destinationAccountId(),
-                payment.money().amount().toString(),
-                payment.money().currency().name(),
-                payment.idempotencyKey(),
-                payment.createdAt(),
-                payment.status().name());
-    }
+    @Mapping(target = "id", expression = "java(payment.id().value())")
+    @Mapping(target = "sourceAccountId", expression = "java(payment.sourceAccountId())")
+    @Mapping(target = "destinationAccountId", expression = "java(payment.destinationAccountId())")
+    @Mapping(target = "amount", expression = "java(payment.money().amount())")
+    @Mapping(target = "currency", expression = "java(payment.money().currency())")
+    @Mapping(target = "idempotencyKey", expression = "java(payment.idempotencyKey())")
+    @Mapping(target = "createdAt", expression = "java(payment.createdAt())")
+    @Mapping(target = "status", expression = "java(payment.status())")
+    PaymentEntity toEntity(Payment payment);
 
 }
