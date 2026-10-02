@@ -1,9 +1,6 @@
 package io.payflux.payment.infrastructure.persistence.mapper;
 
-import io.payflux.payment.domain.Currency;
-import io.payflux.payment.domain.Money;
-import io.payflux.payment.domain.Payment;
-import io.payflux.payment.domain.PaymentId;
+import io.payflux.payment.domain.*;
 import io.payflux.payment.infrastructure.persistence.entity.PaymentEntity;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -51,6 +48,35 @@ class PaymentMapperTest {
         assertEquals(payment.createdAt(), entity.getCreatedAt());
 
         assertEquals(payment.status().name(), entity.getStatus().name());
+    }
+
+    @Test
+    void shouldMapEntityToPayment() {
+        UUID id = UUID.randomUUID();
+        Instant createdAt = Instant.now();
+
+        PaymentEntity entity = new PaymentEntity(
+                id,
+                "source-account",
+                "destination-account",
+                new BigDecimal("100"),
+                Currency.EUR,
+                "idempotency-key-123",
+                createdAt,
+                PaymentStatus.SUCCEEDED
+        );
+
+        Payment payment = mapper.toDomain(entity);
+
+        assertNotNull(payment);
+        assertEquals(id, payment.id().value());
+        assertEquals(entity.getSourceAccountId(), payment.sourceAccountId());
+        assertEquals(entity.getDestinationAccountId(), payment.destinationAccountId());
+        assertEquals(entity.getAmount(), payment.money().amount());
+        assertEquals(entity.getCurrency(), payment.money().currency());
+        assertEquals(entity.getIdempotencyKey(), payment.idempotencyKey());
+        assertEquals(entity.getCreatedAt(), payment.createdAt());
+        assertEquals(PaymentStatus.SUCCEEDED, payment.status());
     }
 
 }

@@ -44,6 +44,17 @@ class JpaPaymentRepositoryAdapterTest {
                 Instant.now()
         );
 
+        PaymentEntity savedEntity = new PaymentEntity(
+                payment.id().value(),
+                payment.sourceAccountId(),
+                payment.destinationAccountId(),
+                payment.money().amount(),
+                payment.money().currency(),
+                payment.idempotencyKey(),
+                payment.createdAt(),
+                payment.status()
+        );
+
         PaymentEntity entity = new PaymentEntity(
                 payment.id().value(),
                 payment.sourceAccountId(),
@@ -55,14 +66,27 @@ class JpaPaymentRepositoryAdapterTest {
                 payment.status()
         );
 
+        Payment rehydratedPayment = Payment.rehydrate(
+                payment.id(),
+                payment.sourceAccountId(),
+                payment.destinationAccountId(),
+                payment.money(),
+                payment.idempotencyKey(),
+                payment.createdAt(),
+                payment.status()
+        );
+
         when(paymentMapper.toEntity(payment)).thenReturn(entity);
+        when(jpaPaymentRepository.save(entity)).thenReturn(savedEntity);
+        when(paymentMapper.toDomain(savedEntity)).thenReturn(rehydratedPayment);
 
         Payment result = adapter.save(payment);
 
         verify(paymentMapper).toEntity(payment);
         verify(jpaPaymentRepository).save(entity);
+        verify(paymentMapper).toDomain(savedEntity);
 
-        assertSame(payment, result);
+        assertSame(rehydratedPayment, result);
 
     }
 

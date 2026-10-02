@@ -26,7 +26,8 @@ class JpaPaymentRepositoryAdapterIT {
 
     @Container
     @ServiceConnection
-    private static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18");
+    private static final PostgreSQLContainer postgres =
+            new PostgreSQLContainer("postgres:18");
 
     @Autowired
     private JpaPaymentRepositoryAdapter adapter;
@@ -45,11 +46,19 @@ class JpaPaymentRepositoryAdapterIT {
                 Instant.now().truncatedTo(ChronoUnit.MICROS)
         );
 
-        adapter.save(payment);
+        Payment savedPayment = adapter.save(payment);
 
         PaymentEntity entity = jpaPaymentRepository
                 .findById(payment.id().value())
                 .orElseThrow();
+
+        assertEquals(payment.id(), savedPayment.id());
+        assertEquals(payment.sourceAccountId(), savedPayment.sourceAccountId());
+        assertEquals(payment.destinationAccountId(), savedPayment.destinationAccountId());
+        assertEquals(payment.money(), savedPayment.money());
+        assertEquals(payment.idempotencyKey(), savedPayment.idempotencyKey());
+        assertEquals(payment.createdAt(), savedPayment.createdAt());
+        assertEquals(payment.status(), savedPayment.status());
 
         assertEquals(payment.id().value(), entity.getId());
         assertEquals(payment.sourceAccountId(), entity.getSourceAccountId());

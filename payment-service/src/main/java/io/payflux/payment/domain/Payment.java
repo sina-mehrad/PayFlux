@@ -11,7 +11,7 @@ public class Payment {
     private final Money money;
     private final String idempotencyKey;
     private final Instant createdAt;
-    private final PaymentStatus status;
+    private PaymentStatus status;
 
     public Payment(
             PaymentId id,
@@ -21,13 +21,37 @@ public class Payment {
             String idempotencyKey,
             Instant createdAt
     ) {
+        this(id, sourceAccountId, destinationAccountId, money, idempotencyKey, createdAt, PaymentStatus.CREATED);
+    }
+
+    private Payment(
+            PaymentId id,
+            String sourceAccountId,
+            String destinationAccountId,
+            Money money,
+            String idempotencyKey,
+            Instant createdAt,
+            PaymentStatus status
+    ) {
         this.id = Objects.requireNonNull(id, "Payment id must not be null");
         this.sourceAccountId = Objects.requireNonNull(sourceAccountId, "Source account id must not be null");
         this.destinationAccountId = Objects.requireNonNull(destinationAccountId, "Destination account id must not be null");
         this.money = Objects.requireNonNull(money, "Money must not be null");
         this.idempotencyKey = Objects.requireNonNull(idempotencyKey, "Idempotency key must not be null");
         this.createdAt = Objects.requireNonNull(createdAt, "Created time must not be null");
-        this.status = PaymentStatus.CREATED;
+        this.status = Objects.requireNonNull(status, "Payment status must not be null");
+    }
+
+    public static Payment rehydrate(
+            PaymentId id,
+            String sourceAccountId,
+            String destinationAccountId,
+            Money money,
+            String idempotencyKey,
+            Instant createdAt,
+            PaymentStatus status
+    ) {
+        return new Payment(id, sourceAccountId, destinationAccountId, money, idempotencyKey, createdAt, status);
     }
 
     public PaymentId id() {

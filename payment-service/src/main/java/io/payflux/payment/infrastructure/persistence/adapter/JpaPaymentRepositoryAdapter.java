@@ -26,9 +26,7 @@ public class JpaPaymentRepositoryAdapter implements PaymentRepository {
 
         PaymentEntity entity = paymentMapper.toEntity(payment);
 
-        jpaPaymentRepository.save(entity);
-
-        return payment;
+        return paymentMapper.toDomain(jpaPaymentRepository.save(entity));
     }
 
 }
