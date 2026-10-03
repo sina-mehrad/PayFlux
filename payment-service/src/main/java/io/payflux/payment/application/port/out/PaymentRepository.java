@@ -9,6 +9,8 @@ public interface PaymentRepository {
 
     Payment save(Payment payment);
 
+    Payment saveIfAbsent(Payment payment);
+
     Optional<Payment> findById(PaymentId paymentId);
 
 }

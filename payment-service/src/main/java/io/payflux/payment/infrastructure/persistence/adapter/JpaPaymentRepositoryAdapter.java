@@ -7,6 +7,7 @@ import io.payflux.payment.infrastructure.persistence.entity.PaymentEntity;
 import io.payflux.payment.infrastructure.persistence.mapper.PaymentMapper;
 import io.payflux.payment.infrastructure.persistence.repository.JpaPaymentRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -29,6 +30,34 @@ public class JpaPaymentRepositoryAdapter implements PaymentRepository {
         PaymentEntity entity = paymentMapper.toEntity(payment);
 
         return paymentMapper.toDomain(jpaPaymentRepository.save(entity));
+    }
+
+    @Override
+    @Transactional
+    public Payment saveIfAbsent(Payment payment) {
+        Objects.requireNonNull(payment, "Payment must not be null");
+
+        PaymentEntity entity = paymentMapper.toEntity(payment);
+
+        int inserted = jpaPaymentRepository.insertIfAbsent(
+                entity.getId(),
+                entity.getSourceAccountId(),
+                entity.getDestinationAccountId(),
+                entity.getAmount(),
+                entity.getCurrency().name(),
+                entity.getIdempotencyKey(),
+                entity.getCreatedAt(),
+                entity.getStatus().name());
+
+        if (inserted == 1) {
+            return payment;
+        }
+
+        return jpaPaymentRepository
+                .findByIdempotencyKey(payment.idempotencyKey())
+                .map(paymentMapper::toDomain)
+                .orElseThrow(() -> new IllegalStateException("Payment already existed but could not be loaded"));
+
     }
 
     @Override
