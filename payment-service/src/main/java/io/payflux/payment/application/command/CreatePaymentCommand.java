@@ -1,4 +1,4 @@
-package io.payflux.payment.application;
+package io.payflux.payment.application.command;
 
 import io.payflux.payment.domain.Currency;
 
