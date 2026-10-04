@@ -33,6 +33,9 @@ public class PaymentEntity {
     @Enumerated(EnumType.STRING)
     private PaymentStatus status;
 
+    @Version
+    private Long version;
+
     public PaymentEntity(
             UUID id,
             String sourceAccountId,
@@ -42,6 +45,19 @@ public class PaymentEntity {
             String idempotencyKey,
             Instant createdAt,
             PaymentStatus status) {
+        this(id, sourceAccountId, destinationAccountId, amount, currency, idempotencyKey, createdAt, status, null);
+    }
+
+    public PaymentEntity(
+            UUID id,
+            String sourceAccountId,
+            String destinationAccountId,
+            BigDecimal amount,
+            Currency currency,
+            String idempotencyKey,
+            Instant createdAt,
+            PaymentStatus status,
+            Long version) {
         this.id = id;
         this.sourceAccountId = sourceAccountId;
         this.destinationAccountId = destinationAccountId;
@@ -50,6 +66,7 @@ public class PaymentEntity {
         this.idempotencyKey = idempotencyKey;
         this.createdAt = createdAt;
         this.status = status;
+        this.version = version;
     }
 
 }

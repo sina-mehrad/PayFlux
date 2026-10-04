@@ -2,9 +2,12 @@ package io.payflux.payment.application;
 
 import io.payflux.payment.application.command.CreatePaymentCommand;
 import io.payflux.payment.application.exception.IdempotencyConflictException;
+import io.payflux.payment.application.exception.PaymentNotFoundException;
 import io.payflux.payment.application.port.in.CreatePaymentUseCase;
 import io.payflux.payment.application.port.in.GetPaymentUseCase;
+import io.payflux.payment.application.port.in.StartPaymentValidationUseCase;
 import io.payflux.payment.application.port.out.PaymentRepository;
+import io.payflux.payment.application.port.out.VersionedPayment;
 import io.payflux.payment.domain.Money;
 import io.payflux.payment.domain.Payment;
 import io.payflux.payment.domain.PaymentId;
@@ -13,7 +16,10 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 
-public class PaymentService implements CreatePaymentUseCase, GetPaymentUseCase {
+public class PaymentService implements
+        CreatePaymentUseCase,
+        GetPaymentUseCase,
+        StartPaymentValidationUseCase {
 
     private final PaymentRepository paymentRepository;
 
@@ -52,6 +58,21 @@ public class PaymentService implements CreatePaymentUseCase, GetPaymentUseCase {
         return requested.sourceAccountId().equalsIgnoreCase(existing.sourceAccountId())
                 && requested.destinationAccountId().equalsIgnoreCase(existing.destinationAccountId())
                 && requested.money().equals(existing.money());
+    }
+
+    @Override
+    public Payment startValidation(PaymentId paymentId) {
+        Objects.requireNonNull(paymentId, "Payment id must not be null");
+
+        VersionedPayment versionedPayment = paymentRepository
+                .findWithVersionById(paymentId)
+                .orElseThrow(() -> new PaymentNotFoundException(paymentId));
+
+        versionedPayment.payment().startValidation();
+
+        VersionedPayment updatedPayment = paymentRepository.update(versionedPayment);
+
+        return updatedPayment.payment();
     }
 
 }

@@ -3,6 +3,7 @@ package io.payflux.payment.infrastructure.web;
 import io.payflux.payment.application.command.CreatePaymentCommand;
 import io.payflux.payment.application.port.in.CreatePaymentUseCase;
 import io.payflux.payment.application.port.in.GetPaymentUseCase;
+import io.payflux.payment.application.port.in.StartPaymentValidationUseCase;
 import io.payflux.payment.domain.Payment;
 import io.payflux.payment.domain.PaymentId;
 import io.payflux.payment.infrastructure.web.mapper.PaymentWebMapper;
@@ -21,13 +22,16 @@ public class PaymentController {
 
     private final CreatePaymentUseCase createPaymentUseCase;
     private final GetPaymentUseCase getPaymentUseCase;
+    private final StartPaymentValidationUseCase startPaymentValidationUseCase;
     private final PaymentWebMapper paymentWebMapper;
 
     public PaymentController(CreatePaymentUseCase createPaymentUseCase,
                              GetPaymentUseCase getPaymentUseCase,
+                             StartPaymentValidationUseCase startPaymentValidationUseCase,
                              PaymentWebMapper paymentWebMapper) {
         this.createPaymentUseCase = createPaymentUseCase;
         this.getPaymentUseCase = getPaymentUseCase;
+        this.startPaymentValidationUseCase = startPaymentValidationUseCase;
         this.paymentWebMapper = paymentWebMapper;
     }
 
@@ -51,6 +55,13 @@ public class PaymentController {
                 .map(paymentWebMapper::toResponse)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/{id}/validation")
+    public ResponseEntity<PaymentResponse> startValidation(@PathVariable UUID id) {
+        Payment payment = startPaymentValidationUseCase.startValidation(new PaymentId(id));
+
+        return ResponseEntity.ok(paymentWebMapper.toResponse(payment));
     }
 
 }

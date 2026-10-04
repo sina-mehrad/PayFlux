@@ -1,5 +1,7 @@
 package io.payflux.payment.domain;
 
+import io.payflux.payment.application.exception.InvalidPaymentStateTransitionException;
+
 import java.time.Instant;
 import java.util.Objects;
 
@@ -80,6 +82,14 @@ public class Payment {
 
     public String idempotencyKey() {
         return idempotencyKey;
+    }
+
+    public void startValidation() {
+        if (status != PaymentStatus.CREATED) {
+            throw new InvalidPaymentStateTransitionException(status, PaymentStatus.VALIDATING);
+        }
+
+        status = PaymentStatus.VALIDATING;
     }
 
 }

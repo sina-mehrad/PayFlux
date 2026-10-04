@@ -1,32 +1,52 @@
 package io.payflux.payment.infrastructure.persistence.mapper;
 
+import io.payflux.payment.application.port.out.VersionedPayment;
 import io.payflux.payment.domain.Money;
 import io.payflux.payment.domain.Payment;
 import io.payflux.payment.domain.PaymentId;
 import io.payflux.payment.infrastructure.persistence.entity.PaymentEntity;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.ReportingPolicy;
+import org.springframework.stereotype.Component;
 
 import java.util.Objects;
 
-@Mapper(
-        componentModel = "spring",
-        unmappedTargetPolicy = ReportingPolicy.ERROR
-)
-public interface PaymentMapper {
+@Component
+public class PaymentMapper {
 
-    @Mapping(target = "id", expression = "java(payment.id().value())")
-    @Mapping(target = "sourceAccountId", expression = "java(payment.sourceAccountId())")
-    @Mapping(target = "destinationAccountId", expression = "java(payment.destinationAccountId())")
-    @Mapping(target = "amount", expression = "java(payment.money().amount())")
-    @Mapping(target = "currency", expression = "java(payment.money().currency())")
-    @Mapping(target = "idempotencyKey", expression = "java(payment.idempotencyKey())")
-    @Mapping(target = "createdAt", expression = "java(payment.createdAt())")
-    @Mapping(target = "status", expression = "java(payment.status())")
-    PaymentEntity toEntity(Payment payment);
+    public PaymentEntity toEntity(Payment payment) {
+        Objects.requireNonNull(payment, "Payment must not be null");
 
-    default Payment toDomain(PaymentEntity entity) {
+        return new PaymentEntity(
+                payment.id().value(),
+                payment.sourceAccountId(),
+                payment.destinationAccountId(),
+                payment.money().amount(),
+                payment.money().currency(),
+                payment.idempotencyKey(),
+                payment.createdAt(),
+                payment.status(),
+                null
+        );
+    }
+
+    public PaymentEntity toEntity(VersionedPayment versionedPayment) {
+        Objects.requireNonNull(versionedPayment, "Versioned payment must not be null");
+
+        Payment payment = versionedPayment.payment();
+
+        return new PaymentEntity(
+                payment.id().value(),
+                payment.sourceAccountId(),
+                payment.destinationAccountId(),
+                payment.money().amount(),
+                payment.money().currency(),
+                payment.idempotencyKey(),
+                payment.createdAt(),
+                payment.status(),
+                versionedPayment.version()
+        );
+    }
+
+    public Payment toDomain(PaymentEntity entity) {
         Objects.requireNonNull(entity, "Payment entity must not be null");
 
         return Payment.rehydrate(

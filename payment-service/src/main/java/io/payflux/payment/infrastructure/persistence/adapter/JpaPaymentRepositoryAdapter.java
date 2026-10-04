@@ -1,11 +1,14 @@
 package io.payflux.payment.infrastructure.persistence.adapter;
 
+import io.payflux.payment.application.exception.PaymentConcurrencyException;
 import io.payflux.payment.application.port.out.PaymentRepository;
+import io.payflux.payment.application.port.out.VersionedPayment;
 import io.payflux.payment.domain.Payment;
 import io.payflux.payment.domain.PaymentId;
 import io.payflux.payment.infrastructure.persistence.entity.PaymentEntity;
 import io.payflux.payment.infrastructure.persistence.mapper.PaymentMapper;
 import io.payflux.payment.infrastructure.persistence.repository.JpaPaymentRepository;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,6 +70,32 @@ public class JpaPaymentRepositoryAdapter implements PaymentRepository {
         return jpaPaymentRepository
                 .findById(paymentId.value())
                 .map(paymentMapper::toDomain);
+    }
+
+    @Override
+    public Optional<VersionedPayment> findWithVersionById(PaymentId paymentId) {
+        Objects.requireNonNull(paymentId, "Payment id must not be null");
+
+        return jpaPaymentRepository
+                .findById(paymentId.value())
+                .map(entity ->
+                        new VersionedPayment(paymentMapper.toDomain(entity), entity.getVersion()));
+    }
+
+    @Override
+    @Transactional
+    public VersionedPayment update(VersionedPayment versionedPayment) {
+        Objects.requireNonNull(versionedPayment, "Versioned payment must not be null");
+
+        try {
+            PaymentEntity entity = paymentMapper.toEntity(versionedPayment);
+
+            PaymentEntity updatedEntity = jpaPaymentRepository.saveAndFlush(entity);
+
+            return new VersionedPayment(paymentMapper.toDomain(updatedEntity), updatedEntity.getVersion());
+        } catch (OptimisticLockingFailureException e) {
+            throw new PaymentConcurrencyException(versionedPayment.payment().id());
+        }
     }
 
 }

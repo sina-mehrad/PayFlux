@@ -13,4 +13,8 @@ public interface PaymentRepository {
 
     Optional<Payment> findById(PaymentId paymentId);
 
+    Optional<VersionedPayment> findWithVersionById(PaymentId paymentId);
+
+    VersionedPayment update(VersionedPayment versionedPayment);
+
 }
