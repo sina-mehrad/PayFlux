@@ -2,7 +2,7 @@ package io.payflux.payment.infrastructure.persistence.adapter;
 
 import io.payflux.payment.application.exception.PaymentConcurrencyException;
 import io.payflux.payment.application.port.out.PaymentRepository;
-import io.payflux.payment.application.port.out.VersionedPayment;
+import io.payflux.payment.application.port.out.model.VersionedPayment;
 import io.payflux.payment.domain.Payment;
 import io.payflux.payment.domain.PaymentId;
 import io.payflux.payment.infrastructure.persistence.entity.PaymentEntity;

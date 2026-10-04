@@ -38,6 +38,11 @@ public class Payment {
         this.id = Objects.requireNonNull(id, "Payment id must not be null");
         this.sourceAccountId = Objects.requireNonNull(sourceAccountId, "Source account id must not be null");
         this.destinationAccountId = Objects.requireNonNull(destinationAccountId, "Destination account id must not be null");
+
+        if (sourceAccountId.equalsIgnoreCase(destinationAccountId)) {
+            throw new IllegalArgumentException("Source and destination accounts must be different");
+        }
+
         this.money = Objects.requireNonNull(money, "Money must not be null");
         this.idempotencyKey = Objects.requireNonNull(idempotencyKey, "Idempotency key must not be null");
         this.createdAt = Objects.requireNonNull(createdAt, "Created time must not be null");

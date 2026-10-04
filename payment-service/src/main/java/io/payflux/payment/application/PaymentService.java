@@ -7,7 +7,7 @@ import io.payflux.payment.application.port.in.CreatePaymentUseCase;
 import io.payflux.payment.application.port.in.GetPaymentUseCase;
 import io.payflux.payment.application.port.in.StartPaymentValidationUseCase;
 import io.payflux.payment.application.port.out.PaymentRepository;
-import io.payflux.payment.application.port.out.VersionedPayment;
+import io.payflux.payment.application.port.out.model.VersionedPayment;
 import io.payflux.payment.domain.Money;
 import io.payflux.payment.domain.Payment;
 import io.payflux.payment.domain.PaymentId;
