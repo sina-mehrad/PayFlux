@@ -1,6 +1,7 @@
 package io.payflux.payment.infrastructure.persistence.entity;
 
 import io.payflux.payment.domain.Currency;
+import io.payflux.payment.domain.PaymentFailureReason;
 import io.payflux.payment.domain.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -33,6 +34,10 @@ public class PaymentEntity {
     @Enumerated(EnumType.STRING)
     private PaymentStatus status;
 
+    @Column(name = "failure_reason")
+    @Enumerated(EnumType.STRING)
+    private PaymentFailureReason failureReason;
+
     @Version
     private Long version;
 
@@ -44,19 +49,8 @@ public class PaymentEntity {
             Currency currency,
             String idempotencyKey,
             Instant createdAt,
-            PaymentStatus status) {
-        this(id, sourceAccountId, destinationAccountId, amount, currency, idempotencyKey, createdAt, status, null);
-    }
-
-    public PaymentEntity(
-            UUID id,
-            String sourceAccountId,
-            String destinationAccountId,
-            BigDecimal amount,
-            Currency currency,
-            String idempotencyKey,
-            Instant createdAt,
             PaymentStatus status,
+            PaymentFailureReason failureReason,
             Long version) {
         this.id = id;
         this.sourceAccountId = sourceAccountId;
@@ -66,6 +60,7 @@ public class PaymentEntity {
         this.idempotencyKey = idempotencyKey;
         this.createdAt = createdAt;
         this.status = status;
+        this.failureReason = failureReason;
         this.version = version;
     }
 

@@ -20,6 +20,7 @@ public interface PaymentWebMapper {
     @Mapping(target = "currency", expression = "java(payment.money().currency())")
     @Mapping(target = "idempotencyKey", expression = "java(payment.idempotencyKey())")
     @Mapping(target = "status", expression = "java(payment.status())")
+    @Mapping(target = "failureReason", expression = "java(payment.failureReason())")
     @Mapping(target = "createdAt", expression = "java(payment.createdAt())")
     PaymentResponse toResponse(Payment payment);
 

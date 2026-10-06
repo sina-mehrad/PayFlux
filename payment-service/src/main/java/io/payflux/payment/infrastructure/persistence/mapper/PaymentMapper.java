@@ -24,6 +24,7 @@ public class PaymentMapper {
                 payment.idempotencyKey(),
                 payment.createdAt(),
                 payment.status(),
+                payment.failureReason(),
                 null
         );
     }
@@ -42,6 +43,7 @@ public class PaymentMapper {
                 payment.idempotencyKey(),
                 payment.createdAt(),
                 payment.status(),
+                payment.failureReason(),
                 versionedPayment.version()
         );
     }
@@ -56,7 +58,8 @@ public class PaymentMapper {
                 new Money(entity.getAmount(), entity.getCurrency()),
                 entity.getIdempotencyKey(),
                 entity.getCreatedAt(),
-                entity.getStatus()
+                entity.getStatus(),
+                entity.getFailureReason()
         );
     }
 

@@ -3,13 +3,17 @@ package io.payflux.payment.application;
 import io.payflux.payment.application.command.CreatePaymentCommand;
 import io.payflux.payment.application.exception.IdempotencyConflictException;
 import io.payflux.payment.application.exception.PaymentNotFoundException;
+import io.payflux.payment.application.policy.PaymentEligibility;
 import io.payflux.payment.application.port.in.CreatePaymentUseCase;
 import io.payflux.payment.application.port.in.GetPaymentUseCase;
 import io.payflux.payment.application.port.in.StartPaymentValidationUseCase;
 import io.payflux.payment.application.port.out.PaymentRepository;
+import io.payflux.payment.application.port.out.model.PaymentEligibilityResult;
+import io.payflux.payment.application.port.out.model.PaymentIneligibilityReason;
 import io.payflux.payment.application.port.out.model.VersionedPayment;
 import io.payflux.payment.domain.Money;
 import io.payflux.payment.domain.Payment;
+import io.payflux.payment.domain.PaymentFailureReason;
 import io.payflux.payment.domain.PaymentId;
 
 import java.time.Instant;
@@ -22,9 +26,11 @@ public class PaymentService implements
         StartPaymentValidationUseCase {
 
     private final PaymentRepository paymentRepository;
+    private final PaymentEligibility paymentEligibility;
 
-    public PaymentService(PaymentRepository paymentRepository) {
+    public PaymentService(PaymentRepository paymentRepository, PaymentEligibility paymentEligibility) {
         this.paymentRepository = Objects.requireNonNull(paymentRepository, "Payment repository must not be null");
+        this.paymentEligibility = Objects.requireNonNull(paymentEligibility, "Payment eligibility must not be null");
     }
 
     @Override
@@ -68,11 +74,37 @@ public class PaymentService implements
                 .findWithVersionById(paymentId)
                 .orElseThrow(() -> new PaymentNotFoundException(paymentId));
 
-        versionedPayment.payment().startValidation();
+        Payment payment = versionedPayment.payment();
 
-        VersionedPayment updatedPayment = paymentRepository.update(versionedPayment);
+        payment.startValidation();
 
-        return updatedPayment.payment();
+        VersionedPayment validatingPayment = paymentRepository.update(versionedPayment);
+
+        PaymentEligibilityResult eligibilityResult = paymentEligibility.check(validatingPayment.payment());
+
+        if (!eligibilityResult.eligible()) {
+            PaymentFailureReason failureReason = toPaymentFailureReason(eligibilityResult.reason());
+
+            validatingPayment
+                    .payment()
+                    .rejectValidation(failureReason);
+
+            return paymentRepository
+                    .update(validatingPayment)
+                    .payment();
+        }
+
+        return validatingPayment.payment();
+    }
+
+    private PaymentFailureReason toPaymentFailureReason(PaymentIneligibilityReason reason) {
+        return switch (reason) {
+            case SOURCE_ACCOUNT_NOT_FOUND -> PaymentFailureReason.SOURCE_ACCOUNT_NOT_FOUND;
+            case SOURCE_ACCOUNT_INACTIVE -> PaymentFailureReason.SOURCE_ACCOUNT_INACTIVE;
+            case DESTINATION_ACCOUNT_NOT_FOUND -> PaymentFailureReason.DESTINATION_ACCOUNT_NOT_FOUND;
+            case DESTINATION_ACCOUNT_INACTIVE -> PaymentFailureReason.DESTINATION_ACCOUNT_INACTIVE;
+            case CURRENCY_NOT_SUPPORTED -> PaymentFailureReason.CURRENCY_NOT_SUPPORTED;
+        };
     }
 
 }

@@ -1,0 +1,9 @@
+package io.payflux.payment.domain;
+
+public enum PaymentFailureReason {
+    SOURCE_ACCOUNT_NOT_FOUND,
+    SOURCE_ACCOUNT_INACTIVE,
+    DESTINATION_ACCOUNT_NOT_FOUND,
+    DESTINATION_ACCOUNT_INACTIVE,
+    CURRENCY_NOT_SUPPORTED
+}

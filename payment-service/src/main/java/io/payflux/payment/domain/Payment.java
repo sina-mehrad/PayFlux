@@ -14,6 +14,7 @@ public class Payment {
     private final String idempotencyKey;
     private final Instant createdAt;
     private PaymentStatus status;
+    private PaymentFailureReason failureReason;
 
     public Payment(
             PaymentId id,
@@ -23,7 +24,7 @@ public class Payment {
             String idempotencyKey,
             Instant createdAt
     ) {
-        this(id, sourceAccountId, destinationAccountId, money, idempotencyKey, createdAt, PaymentStatus.CREATED);
+        this(id, sourceAccountId, destinationAccountId, money, idempotencyKey, createdAt, PaymentStatus.CREATED, null);
     }
 
     private Payment(
@@ -33,7 +34,8 @@ public class Payment {
             Money money,
             String idempotencyKey,
             Instant createdAt,
-            PaymentStatus status
+            PaymentStatus status,
+            PaymentFailureReason failureReason
     ) {
         this.id = Objects.requireNonNull(id, "Payment id must not be null");
         this.sourceAccountId = Objects.requireNonNull(sourceAccountId, "Source account id must not be null");
@@ -47,6 +49,7 @@ public class Payment {
         this.idempotencyKey = Objects.requireNonNull(idempotencyKey, "Idempotency key must not be null");
         this.createdAt = Objects.requireNonNull(createdAt, "Created time must not be null");
         this.status = Objects.requireNonNull(status, "Payment status must not be null");
+        this.failureReason = failureReason;
     }
 
     public static Payment rehydrate(
@@ -56,9 +59,10 @@ public class Payment {
             Money money,
             String idempotencyKey,
             Instant createdAt,
-            PaymentStatus status
+            PaymentStatus status,
+            PaymentFailureReason failureReason
     ) {
-        return new Payment(id, sourceAccountId, destinationAccountId, money, idempotencyKey, createdAt, status);
+        return new Payment(id, sourceAccountId, destinationAccountId, money, idempotencyKey, createdAt, status, failureReason);
     }
 
     public PaymentId id() {
@@ -89,12 +93,26 @@ public class Payment {
         return idempotencyKey;
     }
 
+    public PaymentFailureReason failureReason() {
+        return failureReason;
+    }
+
     public void startValidation() {
         if (status != PaymentStatus.CREATED) {
             throw new InvalidPaymentStateTransitionException(status, PaymentStatus.VALIDATING);
         }
 
         status = PaymentStatus.VALIDATING;
+    }
+
+    public void rejectValidation(PaymentFailureReason reason) {
+        if (status != PaymentStatus.VALIDATING) {
+            throw new InvalidPaymentStateTransitionException(status, PaymentStatus.FAILED);
+        }
+
+        this.failureReason = Objects.requireNonNull(reason, "Payment failure reason must not be null");
+
+        status = PaymentStatus.FAILED;
     }
 
 }

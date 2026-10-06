@@ -1,6 +1,7 @@
 package io.payflux.payment.infrastructure.web.response;
 
 import io.payflux.payment.domain.Currency;
+import io.payflux.payment.domain.PaymentFailureReason;
 import io.payflux.payment.domain.PaymentStatus;
 
 import java.math.BigDecimal;
@@ -15,5 +16,6 @@ public record PaymentResponse(
         Currency currency,
         String idempotencyKey,
         PaymentStatus status,
+        PaymentFailureReason failureReason,
         Instant createdAt) {
 }
