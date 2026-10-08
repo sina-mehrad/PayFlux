@@ -11,4 +11,6 @@ public interface AccountRepository {
 
     Account save(Account account);
 
+    Optional<Account> findByIdForUpdate(AccountId accountId);
+
 }

@@ -44,4 +44,11 @@ public class JpaAccountRepositoryAdapter implements AccountRepository {
         return accountMapper.toDomain(savedEntity);
     }
 
+    @Override
+    public Optional<Account> findByIdForUpdate(AccountId accountId) {
+        return jpaAccountRepository
+                .findByIdForUpdate(accountId.value())
+                .map(accountMapper::toDomain);
+    }
+
 }

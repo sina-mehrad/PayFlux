@@ -4,8 +4,8 @@ import io.payflux.account.domain.AccountStatus;
 import io.payflux.account.domain.Currency;
 import jakarta.persistence.*;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 @Entity
 @Table(name = "accounts")
@@ -18,19 +18,22 @@ public class AccountEntity {
     @Enumerated(EnumType.STRING)
     private AccountStatus status;
 
-    @Enumerated(EnumType.STRING)
     @ElementCollection(fetch = FetchType.EAGER)
-    @Column(name = "currency", nullable = false)
-    @CollectionTable(name = "account_supported_currencies", joinColumns = @JoinColumn(name = "account_id"))
-    private Set<Currency> supportedCurrencies = new HashSet<>();
+    @CollectionTable(
+            name = "account_supported_currencies",
+            joinColumns = @JoinColumn(name = "account_id")
+    )
+    @MapKeyColumn(name = "currency")
+    @MapKeyEnumerated(EnumType.STRING)
+    private Map<Currency, AccountBalanceEmbeddable> balances = new HashMap<>();
 
     protected AccountEntity() {
     }
 
-    public AccountEntity(String id, AccountStatus status, Set<Currency> supportedCurrencies) {
+    public AccountEntity(String id, AccountStatus status, Map<Currency, AccountBalanceEmbeddable> balances) {
         this.id = id;
         this.status = status;
-        this.supportedCurrencies = new HashSet<>(supportedCurrencies);
+        this.balances = new HashMap<>(balances);
     }
 
     public String getId() {
@@ -41,8 +44,8 @@ public class AccountEntity {
         return status;
     }
 
-    public Set<Currency> getSupportedCurrencies() {
-        return Set.copyOf(supportedCurrencies);
+    public Map<Currency, AccountBalanceEmbeddable> getBalances() {
+        return Map.copyOf(balances);
     }
 
 }
