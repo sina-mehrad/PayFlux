@@ -1,4 +1,4 @@
-package io.payflux.payment.application.exception;
+package io.payflux.payment.domain.exception;
 
 import io.payflux.payment.domain.PaymentStatus;
 

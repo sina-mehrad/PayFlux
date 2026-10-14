@@ -1,9 +1,9 @@
 package io.payflux.payment.infrastructure.web.error;
 
 import io.payflux.payment.application.exception.IdempotencyConflictException;
-import io.payflux.payment.application.exception.InvalidPaymentStateTransitionException;
 import io.payflux.payment.application.exception.PaymentConcurrencyException;
 import io.payflux.payment.application.exception.PaymentNotFoundException;
+import io.payflux.payment.domain.exception.InvalidPaymentStateTransitionException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;

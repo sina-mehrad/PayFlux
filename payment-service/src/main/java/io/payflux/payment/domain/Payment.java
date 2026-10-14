@@ -1,6 +1,6 @@
 package io.payflux.payment.domain;
 
-import io.payflux.payment.application.exception.InvalidPaymentStateTransitionException;
+import io.payflux.payment.domain.exception.InvalidPaymentStateTransitionException;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -15,6 +15,7 @@ public class Payment {
     private final Instant createdAt;
     private PaymentStatus status;
     private PaymentFailureReason failureReason;
+    private String fundsReservationReference;
 
     public Payment(
             PaymentId id,
@@ -24,7 +25,15 @@ public class Payment {
             String idempotencyKey,
             Instant createdAt
     ) {
-        this(id, sourceAccountId, destinationAccountId, money, idempotencyKey, createdAt, PaymentStatus.CREATED, null);
+        this(id,
+                sourceAccountId,
+                destinationAccountId,
+                money,
+                idempotencyKey,
+                createdAt,
+                PaymentStatus.CREATED,
+                null,
+                null);
     }
 
     private Payment(
@@ -35,13 +44,14 @@ public class Payment {
             String idempotencyKey,
             Instant createdAt,
             PaymentStatus status,
-            PaymentFailureReason failureReason
+            PaymentFailureReason failureReason,
+            String fundsReservationReference
     ) {
         this.id = Objects.requireNonNull(id, "Payment id must not be null");
         this.sourceAccountId = Objects.requireNonNull(sourceAccountId, "Source account id must not be null");
         this.destinationAccountId = Objects.requireNonNull(destinationAccountId, "Destination account id must not be null");
 
-        if (sourceAccountId.equalsIgnoreCase(destinationAccountId)) {
+        if (sourceAccountId.equals(destinationAccountId)) {
             throw new IllegalArgumentException("Source and destination accounts must be different");
         }
 
@@ -50,6 +60,7 @@ public class Payment {
         this.createdAt = Objects.requireNonNull(createdAt, "Created time must not be null");
         this.status = Objects.requireNonNull(status, "Payment status must not be null");
         this.failureReason = failureReason;
+        this.fundsReservationReference = fundsReservationReference;
     }
 
     public static Payment rehydrate(
@@ -60,9 +71,18 @@ public class Payment {
             String idempotencyKey,
             Instant createdAt,
             PaymentStatus status,
-            PaymentFailureReason failureReason
+            PaymentFailureReason failureReason,
+            String fundsReservationReference
     ) {
-        return new Payment(id, sourceAccountId, destinationAccountId, money, idempotencyKey, createdAt, status, failureReason);
+        return new Payment(id,
+                sourceAccountId,
+                destinationAccountId,
+                money,
+                idempotencyKey,
+                createdAt,
+                status,
+                failureReason,
+                fundsReservationReference);
     }
 
     public PaymentId id() {
@@ -97,6 +117,10 @@ public class Payment {
         return failureReason;
     }
 
+    public String fundsReservationReference() {
+        return fundsReservationReference;
+    }
+
     public void startValidation() {
         if (status != PaymentStatus.CREATED) {
             throw new InvalidPaymentStateTransitionException(status, PaymentStatus.VALIDATING);
@@ -113,6 +137,21 @@ public class Payment {
         this.failureReason = Objects.requireNonNull(reason, "Payment failure reason must not be null");
 
         status = PaymentStatus.FAILED;
+    }
+
+    public void markFundsReserved(String reservationReference) {
+        if (status != PaymentStatus.VALIDATING) {
+            throw new InvalidPaymentStateTransitionException(status, PaymentStatus.FUNDS_RESERVED);
+        }
+
+        Objects.requireNonNull(reservationReference, "Funds reservation reference must not be null");
+
+        if (reservationReference.isBlank()) {
+            throw new IllegalArgumentException("Funds reservation reference must not be blank");
+        }
+
+        this.fundsReservationReference = reservationReference;
+        this.status = PaymentStatus.FUNDS_RESERVED;
     }
 
 }

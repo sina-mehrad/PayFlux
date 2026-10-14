@@ -38,6 +38,9 @@ public class PaymentEntity {
     @Enumerated(EnumType.STRING)
     private PaymentFailureReason failureReason;
 
+    @Column(name = "funds_reservation_reference")
+    private String fundsReservationReference;
+
     @Version
     private Long version;
 
@@ -51,6 +54,7 @@ public class PaymentEntity {
             Instant createdAt,
             PaymentStatus status,
             PaymentFailureReason failureReason,
+            String fundsReservationReference,
             Long version) {
         this.id = id;
         this.sourceAccountId = sourceAccountId;
@@ -61,6 +65,7 @@ public class PaymentEntity {
         this.createdAt = createdAt;
         this.status = status;
         this.failureReason = failureReason;
+        this.fundsReservationReference = fundsReservationReference;
         this.version = version;
     }
 

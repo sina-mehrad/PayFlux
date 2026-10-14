@@ -22,6 +22,7 @@ public interface PaymentWebMapper {
     @Mapping(target = "status", expression = "java(payment.status())")
     @Mapping(target = "failureReason", expression = "java(payment.failureReason())")
     @Mapping(target = "createdAt", expression = "java(payment.createdAt())")
+    @Mapping(target = "fundsReservationReference", expression = "java(payment.fundsReservationReference())")
     PaymentResponse toResponse(Payment payment);
 
 }

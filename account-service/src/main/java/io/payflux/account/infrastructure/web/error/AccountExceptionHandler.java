@@ -19,6 +19,7 @@ public class AccountExceptionHandler {
 
         problem.setTitle("Account not found");
         problem.setDetail(exception.getMessage());
+        problem.setProperty("code", "ACCOUNT_NOT_FOUND");
 
         return problem;
     }
@@ -29,6 +30,7 @@ public class AccountExceptionHandler {
 
         problem.setTitle("Account inactive");
         problem.setDetail(exception.getMessage());
+        problem.setProperty("code", "ACCOUNT_INACTIVE");
 
         return problem;
     }
@@ -39,6 +41,7 @@ public class AccountExceptionHandler {
 
         problem.setTitle("Unsupported account currency");
         problem.setDetail(exception.getMessage());
+        problem.setProperty("code", "UNSUPPORTED_CURRENCY");
 
         return problem;
     }
@@ -49,6 +52,7 @@ public class AccountExceptionHandler {
 
         problem.setTitle("Insufficient funds");
         problem.setDetail(exception.getMessage());
+        problem.setProperty("code", "INSUFFICIENT_FUNDS");
 
         return problem;
     }
@@ -59,6 +63,7 @@ public class AccountExceptionHandler {
 
         problem.setTitle("Funds reservation conflict");
         problem.setDetail(exception.getMessage());
+        problem.setProperty("code", "FUNDS_RESERVATION_CONFLICT");
 
         return problem;
     }

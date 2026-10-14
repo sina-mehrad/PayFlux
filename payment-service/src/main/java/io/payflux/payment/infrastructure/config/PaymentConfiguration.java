@@ -4,6 +4,7 @@ import io.payflux.payment.application.PaymentService;
 import io.payflux.payment.application.policy.DefaultPaymentEligibility;
 import io.payflux.payment.application.policy.PaymentEligibility;
 import io.payflux.payment.application.port.out.AccountQuery;
+import io.payflux.payment.application.port.out.FundsReservation;
 import io.payflux.payment.application.port.out.PaymentRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,8 +13,10 @@ import org.springframework.context.annotation.Configuration;
 public class PaymentConfiguration {
 
     @Bean
-    PaymentService paymentService(PaymentRepository paymentRepository, PaymentEligibility paymentEligibility) {
-        return new PaymentService(paymentRepository, paymentEligibility);
+    PaymentService paymentService(PaymentRepository paymentRepository,
+                                  PaymentEligibility paymentEligibility,
+                                  FundsReservation fundsReservation) {
+        return new PaymentService(paymentRepository, paymentEligibility, fundsReservation);
     }
 
     @Bean

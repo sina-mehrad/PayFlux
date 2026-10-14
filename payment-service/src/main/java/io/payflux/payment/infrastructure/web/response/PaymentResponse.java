@@ -17,5 +17,6 @@ public record PaymentResponse(
         String idempotencyKey,
         PaymentStatus status,
         PaymentFailureReason failureReason,
-        Instant createdAt) {
+        Instant createdAt,
+        String fundsReservationReference) {
 }
