@@ -4,6 +4,7 @@ import io.payflux.payment.application.exception.IdempotencyConflictException;
 import io.payflux.payment.application.exception.PaymentConcurrencyException;
 import io.payflux.payment.application.exception.PaymentNotFoundException;
 import io.payflux.payment.domain.exception.InvalidPaymentStateTransitionException;
+import io.payflux.payment.domain.exception.SameSourceAndDestinationAccountException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -47,6 +48,16 @@ public class PaymentExceptionHandler {
         ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.CONFLICT);
 
         problemDetail.setTitle("Invalid payment state transition");
+        problemDetail.setDetail(exception.getMessage());
+
+        return problemDetail;
+    }
+
+    @ExceptionHandler(SameSourceAndDestinationAccountException.class)
+    public ProblemDetail handleSameSourceAndDestinationAccount(SameSourceAndDestinationAccountException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+
+        problemDetail.setTitle("Invalid payment accounts");
         problemDetail.setDetail(exception.getMessage());
 
         return problemDetail;

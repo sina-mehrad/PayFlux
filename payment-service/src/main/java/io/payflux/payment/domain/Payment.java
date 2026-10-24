@@ -1,6 +1,7 @@
 package io.payflux.payment.domain;
 
 import io.payflux.payment.domain.exception.InvalidPaymentStateTransitionException;
+import io.payflux.payment.domain.exception.SameSourceAndDestinationAccountException;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -52,7 +53,7 @@ public class Payment {
         this.destinationAccountId = Objects.requireNonNull(destinationAccountId, "Destination account id must not be null");
 
         if (sourceAccountId.equals(destinationAccountId)) {
-            throw new IllegalArgumentException("Source and destination accounts must be different");
+            throw new SameSourceAndDestinationAccountException("Source and destination accounts must be different");
         }
 
         this.money = Objects.requireNonNull(money, "Money must not be null");
@@ -151,7 +152,7 @@ public class Payment {
         }
 
         this.fundsReservationReference = reservationReference;
-        this.status = PaymentStatus.FUNDS_RESERVED;
+        status = PaymentStatus.FUNDS_RESERVED;
     }
 
 }

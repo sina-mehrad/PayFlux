@@ -83,14 +83,13 @@ public class JpaPaymentRepositoryAdapter implements PaymentRepository {
     }
 
     @Override
-    @Transactional
     public VersionedPayment update(VersionedPayment versionedPayment) {
         Objects.requireNonNull(versionedPayment, "Versioned payment must not be null");
 
         try {
             PaymentEntity entity = paymentMapper.toEntity(versionedPayment);
 
-            PaymentEntity updatedEntity = jpaPaymentRepository.saveAndFlush(entity);
+            PaymentEntity updatedEntity = jpaPaymentRepository.save(entity);
 
             return new VersionedPayment(paymentMapper.toDomain(updatedEntity), updatedEntity.getVersion());
         } catch (OptimisticLockingFailureException e) {
