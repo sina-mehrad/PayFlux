@@ -26,7 +26,20 @@
 
     <properties>
         <java.version>25</java.version>
+        <flyway.version>13.10.0</flyway.version>
         <maven.compiler.parameters>true</maven.compiler.parameters>
     </properties>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.flywaydb</groupId>
+                    <artifactId>flyway-maven-plugin</artifactId>
+                    <version>${flyway.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
 
 </project>
