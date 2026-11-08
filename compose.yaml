@@ -1,0 +1,72 @@
+name: payflux
+
+services:
+
+  payment-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: payflux
+      POSTGRES_USER: ${PAYMENT_DB_USERNAME:?Set PAYMENT_DB_USERNAME}
+      POSTGRES_PASSWORD: ${PAYMENT_DB_PASSWORD:?Set PAYMENT_DB_PASSWORD}
+    volumes:
+      - payment-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  account-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: payflux_account
+      POSTGRES_USER: ${ACCOUNT_DB_USERNAME:?Set ACCOUNT_DB_USERNAME}
+      POSTGRES_PASSWORD: ${ACCOUNT_DB_PASSWORD:?Set ACCOUNT_DB_PASSWORD}
+    volumes:
+      - account-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  account-service:
+    build:
+      context: .
+      dockerfile: account-service/Dockerfile
+    image: ${ACCOUNT_IMAGE:-payflux/account-service:local}
+    environment:
+      DB_URL: jdbc:postgresql://account-db:5432/payflux_account
+      DB_USERNAME: ${ACCOUNT_DB_USERNAME:?Set ACCOUNT_DB_USERNAME}
+      DB_PASSWORD: ${ACCOUNT_DB_PASSWORD:?Set ACCOUNT_DB_PASSWORD}
+    depends_on:
+      account-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8082:8082"
+    restart: unless-stopped
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
+    image: ${PAYMENT_IMAGE:-payflux/payment-service:local}
+    environment:
+      DB_URL: jdbc:postgresql://payment-db:5432/payflux
+      DB_USERNAME: ${PAYMENT_DB_USERNAME:?Set PAYMENT_DB_USERNAME}
+      DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?Set PAYMENT_DB_PASSWORD}
+      ACCOUNT_SERVICE_BASE_URL: http://account-service:8082
+    depends_on:
+      payment-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8081:8081"
+    restart: unless-stopped
+
+volumes:
+  payment-data:
+  account-data:
