@@ -1,0 +1,52 @@
+name: PayFlux CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and Package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Build Maven modules
+        run: mvn -B -ntp -Dmaven.test.skip=true package
+
+      - name: Build payment-service Docker image
+        run: |
+          docker build \
+            -f payment-service/Dockerfile \
+            -t payflux/payment-service:ci \
+            .
+
+      - name: Build account-service Docker image
+        run: |
+          docker build \
+            -f account-service/Dockerfile \
+            -t payflux/account-service:ci \
+            .
+
+      - name: Verify Docker images
+        run: |
+          docker image inspect payflux/payment-service:ci
+          docker image inspect payflux/account-service:ci
