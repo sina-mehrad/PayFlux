@@ -5,9 +5,9 @@ spring:
   application:
     name: payment-service
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/payflux}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:huaweihonory9s}
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:

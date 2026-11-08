@@ -101,10 +101,10 @@
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-maven-plugin</artifactId>
                 <configuration>
-                    <url>jdbc:postgresql://localhost:5432/payflux</url>
-                    <user>postgres</user>
-                    <password>huaweihonory9s</password>
-                    <cleanDisabled>false</cleanDisabled>
+                    <url>${env.PAYMENT_DB_URL}</url>
+                    <user>${env.PAYMENT_DB_USERNAME}</user>
+                    <password>${env.PAYMENT_DB_PASSWORD}</password>
+                    <cleanDisabled>true</cleanDisabled>
                 </configuration>
             </plugin>
         </plugins>
