@@ -12,7 +12,7 @@ COPY account-service/pom.xml account-service/pom.xml
 COPY payment-service/src payment-service/src
 
 # Build the payment-service module
-RUN mvn -B -ntp -pl payment-service -am \
+RUN mvn -B -e -pl payment-service -am \
     -Dmaven.test.skip=true package
 
 # Stage 2: Run the application

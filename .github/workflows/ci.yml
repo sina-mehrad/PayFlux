@@ -35,14 +35,14 @@ jobs:
 
       - name: Build payment-service Docker image
         run: |
-          docker build \
+          docker build --progress=plain \
             -f payment-service/Dockerfile \
             -t payflux/payment-service:ci \
             .
 
       - name: Build account-service Docker image
         run: |
-          docker build \
+          docker build --progress=plain \
             -f account-service/Dockerfile \
             -t payflux/account-service:ci \
             .
